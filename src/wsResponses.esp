@@ -82,7 +82,11 @@ void ICACHE_FLASH_ATTR sendStatus(AsyncWebSocketClient *client)
 		Serial.print(F("[ WARN ] Error getting info on SPIFFS"));
 #endif
 	}
-	DynamicJsonDocument root(512);
+	DynamicJsonDocument root(768); // 512 era prea strans: sirurile (ssid, mac, ip...) sunt copiate in document
+	if (root.capacity() == 0)
+	{
+		return; // memorie insuficienta, nu trimitem "null" catre interfata
+	}
 	root["command"] = "status";
 	root["heap"] = ESP.getFreeHeap();
 	root["chipid"] = String(ESP.getChipId(), HEX);
@@ -120,6 +124,10 @@ void ICACHE_FLASH_ATTR sendStatus(AsyncWebSocketClient *client)
 	root["gateway"] = printIP(gwaddr);
 	root["netmask"] = printIP(nmaddr);
 
+	if (root.overflowed())
+	{
+		return;
+	}
 	size_t len = measureJson(root);
 	AsyncWebSocketMessageBuffer *buffer = ws.makeBuffer(len);
 	if (buffer)

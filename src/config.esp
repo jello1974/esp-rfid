@@ -1,3 +1,18 @@
+// Transforma un numar de ore fata de UTC (ex. 2 sau -3.5; formatul vechi) in sir POSIX TZ.
+// In POSIX semnul e inversat: UTC+2 (la est de Greenwich) se scrie "UTC-2:00".
+static void ICACHE_FLASH_ATTR hoursToPosixTz(float hours, char *out, size_t outSize)
+{
+	int minutes = (int)(fabsf(hours) * 60.0f + 0.5f);
+	if (minutes == 0)
+	{
+		snprintf(out, outSize, "UTC0");
+	}
+	else
+	{
+		snprintf(out, outSize, "UTC%c%d:%02d", hours > 0 ? '-' : '+', minutes / 60, minutes % 60);
+	}
+}
+
 bool ICACHE_FLASH_ATTR loadConfiguration(Config &config)
 {
 	File configFile = SPIFFS.open("/config.json", "r");
@@ -165,6 +180,19 @@ bool ICACHE_FLASH_ATTR loadConfiguration(Config &config)
 		config.fallbackMode = network["fallbackmode"] == 1;
 	}
 	config.autoRestartIntervalSeconds = general["restart"];
+	if (general.containsKey("logdays"))
+	{
+		int logDays = general["logdays"] | 7; // valoare nenumerica -> 7
+		if (logDays < 1)
+		{
+			logDays = 1;
+		}
+		if (logDays > 90)
+		{
+			logDays = 90;
+		}
+		config.accessLogRetentionDays = logDays;
+	}
 	config.wifiTimeout = network["offtime"];
 	const char *bssidmac = network["bssid"];
 	if (strlen(bssidmac) > 0)
@@ -173,37 +201,37 @@ bool ICACHE_FLASH_ATTR loadConfiguration(Config &config)
 	{
 		config.deviceHostname = strdup(general["hostnm"]);
 	}
-	if (ntp.containsKey("server"))
+	// NTP: valori implicite sigure, ca o setare lipsa sau gresita sa nu blocheze pornirea
+	const char *ntpServerStr = ntp["server"] | "pool.ntp.org";
+	if (strlen(ntpServerStr) == 0)
 	{
-		config.ntpServer = strdup(ntp["server"]);
+		ntpServerStr = "pool.ntp.org";
 	}
-	config.ntpInterval = ntp["interval"];
-	
-	// support for old config
-	if (ntp.containsKey("timezone"))
+	config.ntpServer = strdup(ntpServerStr);
+	config.ntpInterval = ntp["interval"] | 30; // lipsa sau null -> 30 minute
+
+	// Fusul orar: sir POSIX TZ, ex. "EET-2EEST,M3.5.0/3,M10.5.0/4"
+	// Lista: https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
+	const char *tzString = ntp["tzinfo"] | "";
+	char tzBuf[16];
+	char *tzEnd = NULL;
+	float tzHours = strtof(tzString, &tzEnd);
+	if (strlen(tzString) > 0 && *tzEnd == '\0')
 	{
-		config.tzInfo = (char *) malloc(10 * sizeof(char));
-		float tz = ntp["timezone"];
-		if(tz > 0)
-		{
-			snprintf(config.tzInfo, 10, "UTC+%.2f", tz);
-		}
-		else if(tz < 0)
-		{
-			snprintf(config.tzInfo, 10, "UTC-%.2f", tz);
-		}
-		else
-		{
-			snprintf(config.tzInfo, 10, "UTC");
-		}
+		// valoare numerica ("2", "-3.5"), salvata de vechiul dropdown: o convertim din ore
+		hoursToPosixTz(tzHours, tzBuf, sizeof(tzBuf));
+		config.tzInfo = strdup(tzBuf);
 	}
-	if (ntp.containsKey("tzinfo"))
+	else if (strlen(tzString) > 0)
 	{
-		config.tzInfo = (char *) malloc(strlen(ntp["tzinfo"]) * sizeof(char));
-		config.tzInfo = strdup(ntp["tzinfo"]);
+		config.tzInfo = strdup(tzString);
+	}
+	else if (ntp.containsKey("timezone")) // support for old config
+	{
+		hoursToPosixTz(ntp["timezone"] | 0.0f, tzBuf, sizeof(tzBuf));
+		config.tzInfo = strdup(tzBuf);
 	}
 	configTime(0, 0, config.ntpServer);
-	// See https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv for Timezone codes for your region
 	setenv("TZ", config.tzInfo, 1);
 
 	config.activateTime[0] = hardware["rtime"];

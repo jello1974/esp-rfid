@@ -1,6 +1,7 @@
 struct Config {
     int relayPin[MAX_NUM_RELAYS];
     uint8_t accessdeniedpin = 255;
+    uint8_t accessLogRetentionDays = 7; // zile de pastrare a logului de acces (1-90), setabil din Setari generale
     bool accessPointMode = false;
     IPAddress accessPointIp;
     IPAddress accessPointSubnetIp;

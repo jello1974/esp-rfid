@@ -111,6 +111,12 @@
         <br>
     </div>
     <div class="row form-group">
+        <label class="col-xs-3">Pastrare log acces (zile)<i style="margin-left: 10px;" class="glyphicon glyphicon-info-sign" aria-hidden="true" data-toggle="popover" data-trigger="hover" data-placement="right" data-content="Cate zile se pastreaza intrarile din logul de acces (1-90). Cele mai vechi se sterg automat, o data pe ora, dupa sincronizarea ceasului prin NTP. Atentie: mai multe zile inseamna mai mult spatiu ocupat in SPIFFS."></i></label>
+        <span class="col-xs-9 col-md-5">
+            <input class="form-control input-sm" value="7" placeholder="zile" id="logdays" type="number" min="1" max="90">
+        </span>
+    </div>
+    <div class="row form-group">
         <label class="col-xs-3">Orar<i style="margin-left: 10px;" class="glyphicon glyphicon-info-sign" aria-hidden="true" data-toggle="popover" data-trigger="hover" data-placement="right" data-content="Orarul in care utilizatorii (exceptand administratorii) pot folosi dispozitivul."></i></label>
         <span class="col-xs-9 col-md-5">
             <table id="openinghours"></table>
@@ -785,37 +791,25 @@
         <label class="col-xs-3">Time Zone</label>
         <span class="col-xs-9 col-md-5">
                 <select class="form-control input-sm" name="DropDownTimezone" id="DropDownTimezone">
-                 <option value="-12">(GMT -12:00) Eniwetok, Kwajalein</option>
-                  <option value="-11">(GMT -11:00) Midway Island, Samoa</option>
-                  <option value="-10">(GMT -10:00) Hawaii</option>
-                  <option value="-9">(GMT -9:00) Alaska</option>
-                  <option value="-8">(GMT -8:00) Pacific Time (US &amp; Canada)</option>
-                  <option value="-7">(GMT -7:00) Mountain Time (US &amp; Canada)</option>
-                  <option value="-6">(GMT -6:00) Central Time (US &amp; Canada), Mexico City</option>
-                  <option value="-5">(GMT -5:00) Eastern Time (US &amp; Canada), Bogota, Lima</option>
-                  <option value="-4">(GMT -4:00) Atlantic Time (Canada), Caracas, La Paz</option>
-                  <option value="-3.5">(GMT -3:30) Newfoundland</option>
-                  <option value="-3">(GMT -3:00) Brazil, Buenos Aires, Georgetown</option>
-                  <option value="-2">(GMT -2:00) Mid-Atlantic</option>
-                  <option value="-1">(GMT -1:00 hour) Azores, Cape Verde Islands</option>
-                  <option selected="selected" value="0">(GMT) Western Europe Time, London, Lisbon, Casablanca</option>
-                  <option value="1">(GMT +1:00 hour) Brussels, Copenhagen, Madrid, Paris</option>
-                  <option value="2">(GMT +2:00) Bucharest, Kaliningrad, South Africa</option>
-                  <option value="3">(GMT +3:00) Baghdad, Riyadh, Moscow, St. Petersburg</option>
-                  <option value="3.5">(GMT +3:30) Tehran</option>
-                  <option value="4">(GMT +4:00) Abu Dhabi, Muscat, Baku, Tbilisi</option>
-                  <option value="4.5">(GMT +4:30) Kabul</option>
-                  <option value="5">(GMT +5:00) Ekaterinburg, Islamabad, Karachi, Tashkent</option>
-                  <option value="5.5">(GMT +5:30) Bombay, Calcutta, Madras, New Delhi</option>
-                  <option value="5.75">(GMT +5:45) Kathmandu</option>
-                  <option value="6">(GMT +6:00) Almaty, Dhaka, Colombo</option>
-                  <option value="7">(GMT +7:00) Bangkok, Hanoi, Jakarta</option>
-                  <option value="8">(GMT +8:00) Beijing, Perth, Singapore, Hong Kong</option>
-                  <option value="9">(GMT +9:00) Tokyo, Seoul, Osaka, Sapporo, Yakutsk</option>
-                  <option value="9.5">(GMT +9:30) Adelaide, Darwin</option>
-                  <option value="10">(GMT +10:00) Eastern Australia, Guam, Vladivostok</option>
-                  <option value="11">(GMT +11:00) Magadan, Solomon Islands, New Caledonia</option>
-                  <option value="12">(GMT +12:00) Auckland, Wellington, Fiji, Kamchatka</option>
+                  <option value="UTC0">(UTC) UTC</option>
+                  <option value="GMT0BST,M3.5.0/1,M10.5.0">(UTC+0/+1) Londra, Dublin</option>
+                  <option value="WET0WEST,M3.5.0/1,M10.5.0">(UTC+0/+1) Lisabona</option>
+                  <option value="CET-1CEST,M3.5.0,M10.5.0/3">(UTC+1/+2) Berlin, Paris, Madrid, Roma, Viena, Varsovia</option>
+                  <option value="EET-2EEST,M3.5.0/3,M10.5.0/4" selected="selected">(UTC+2/+3) Bucuresti, Atena, Helsinki, Kiev, Sofia</option>
+                  <option value="&lt;+03&gt;-3">(UTC+3) Istanbul, Riyadh, Bagdad</option>
+                  <option value="MSK-3">(UTC+3) Moscova</option>
+                  <option value="&lt;+04&gt;-4">(UTC+4) Dubai, Baku</option>
+                  <option value="IST-5:30">(UTC+5:30) Mumbai, New Delhi</option>
+                  <option value="CST-8">(UTC+8) Beijing, Hong Kong</option>
+                  <option value="JST-9">(UTC+9) Tokyo, Seul</option>
+                  <option value="AEST-10AEDT,M10.1.0,M4.1.0/3">(UTC+10/+11) Sydney, Melbourne</option>
+                  <option value="NZST-12NZDT,M9.5.0,M4.1.0/3">(UTC+12/+13) Auckland</option>
+                  <option value="SAST-2">(UTC+2) Johannesburg</option>
+                  <option value="&lt;-03&gt;3">(UTC-3) Sao Paulo, Buenos Aires</option>
+                  <option value="EST5EDT,M3.2.0,M11.1.0">(UTC-5/-4) New York, Toronto</option>
+                  <option value="CST6CDT,M3.2.0,M11.1.0">(UTC-6/-5) Chicago, Mexico City</option>
+                  <option value="MST7MDT,M3.2.0,M11.1.0">(UTC-7/-6) Denver</option>
+                  <option value="PST8PDT,M3.2.0,M11.1.0">(UTC-8/-7) Los Angeles</option>
                 </select>
               </span>
         <br>
@@ -831,97 +825,57 @@
     <br>
 </div>
 <div id="statuscontent">
-    <br>
-    <div class="row text-center">
-        <div class="col-md-8 col-md-offset-2">
-            <h1>Bine ai venit</h1>
-            <p>Aici poti vedea informatiile despre dispozitiv.</p>
-            <div class="panel panel-default">
-                <div class="panel-body">
-                    <span>RFID-ESP Control Access</span>&nbsp; <small><strong><span id="sver"></span></strong></small>
+    <div class="st-hero">
+        <div>
+            <h1>RFID-ESP Control Access</h1>
+            <p>Informatii despre dispozitiv si retea.</p>
+        </div>
+        <span class="st-ver" id="sver"></span>
+    </div>
+    <div class="st-grid">
+        <section class="st-card">
+            <h3><i class="glyphicon glyphicon-hdd" aria-hidden="true"></i>Dispozitiv</h3>
+            <dl>
+                <div class="st-row"><dt>Chip ID</dt><dd id="chip"></dd></div>
+                <div class="st-row"><dt>CPU Clock</dt><dd id="cpu"></dd></div>
+                <div class="st-row"><dt>Uptime</dt><dd id="uptime"></dd></div>
+                <div class="st-row st-bar">
+                    <dt>Free Heap</dt>
+                    <dd>
+                        <div class="progress">
+                            <div id="heap" class="progress-bar progress-bar-primary" role="progressbar">Progress</div>
+                        </div>
+                    </dd>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-8 col-md-offset-2">
-            <div class="panel panel-default table-responsive">
-                <table class="table table-hover table-striped table-condensed">
-                    <caption>Dispozitiv</caption>
-                    <tr>
-                        <th>Chip ID</th>
-                        <td id="chip"></td>
-                    </tr>
-                    <tr>
-                        <th>CPU Clock</th>
-                        <td id="cpu"></td>
-                    </tr>
-                    <tr>
-                        <th>Uptime</th>
-                        <td id="uptime"></td>
-                    </tr>
-                    <tr>
-                        <th>Free Heap</th>
-                        <td>
-                            <div class="progress" style="margin-bottom: 0 !important;">
-                                <div id="heap" class="progress-bar progress-bar-primary" role="progressbar">
-                                    Progress
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th>Free Flash</th>
-                        <td>
-                            <div class='progress' style="margin-bottom: 0 !important;">
-                                <div id="flash" class="progress-bar progress-bar-primary" role="progressbar">
-                                    Progress
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th>Free SPIFFS</th>
-                        <td>
-                            <div class='progress' style="margin-bottom: 0 !important;">
-                                <div id="spiffs" class="progress-bar progress-bar-primary" role="progressbar">
-                                    Progress
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <div class="panel panel-default table-responsive">
-                <table class="table table-hover table-striped table-condensed">
-                    <caption>Retea</caption>
-                    <tr>
-                        <th>SSID</th>
-                        <td id="ssidstat"></td>
-                    </tr>
-                    <tr>
-                        <th>IP</th>
-                        <td id="ip"></td>
-                    </tr>
-                    <tr>
-                        <th>Gateway</th>
-                        <td id="gate"></td>
-                    </tr>
-                    <tr>
-                        <th>Mask</th>
-                        <td id="mask"></td>
-                    </tr>
-                    <tr>
-                        <th>DNS</th>
-                        <td id="dns"></td>
-                    </tr>
-                    <tr>
-                        <th>MAC</th>
-                        <td id="mac"></td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-        <br>
-        <br>
+                <div class="st-row st-bar">
+                    <dt>Free Flash</dt>
+                    <dd>
+                        <div class="progress">
+                            <div id="flash" class="progress-bar progress-bar-primary" role="progressbar">Progress</div>
+                        </div>
+                    </dd>
+                </div>
+                <div class="st-row st-bar">
+                    <dt>Free SPIFFS</dt>
+                    <dd>
+                        <div class="progress">
+                            <div id="spiffs" class="progress-bar progress-bar-primary" role="progressbar">Progress</div>
+                        </div>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+        <section class="st-card">
+            <h3><i class="glyphicon glyphicon-signal" aria-hidden="true"></i>Retea</h3>
+            <dl>
+                <div class="st-row"><dt>SSID</dt><dd id="ssidstat"></dd></div>
+                <div class="st-row"><dt>IP</dt><dd id="ip"></dd></div>
+                <div class="st-row"><dt>Gateway</dt><dd id="gate"></dd></div>
+                <div class="st-row"><dt>Mask</dt><dd id="mask"></dd></div>
+                <div class="st-row"><dt>DNS</dt><dd id="dns"></dd></div>
+                <div class="st-row"><dt>MAC</dt><dd id="mac"></dd></div>
+            </dl>
+        </section>
     </div>
 </div>
 <div id="userscontent">

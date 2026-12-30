@@ -44,7 +44,7 @@ Config config;
 
 #include <MFRC522.h>
 #include "PN532.h"
-#include <Wiegand.h>
+#include "WiegandLocal.h"
 #include "rfid125kHz.h"
 
 MFRC522 mfrc522 = MFRC522();
@@ -339,6 +339,25 @@ void ICACHE_RAM_ATTR loop()
 		writeEvent("INFO", "sys", "Free heap", String(freeHeapNow) + " bytes (min: " + String(minFreeHeap) + ")");
 	}
 
+	// Protectie: daca heap-ul ramane sub 6 KB peste 30 de secunde, repornim dispozitivul
+	static unsigned long lowHeapSince = 0;
+	if (freeHeapNow < 6000)
+	{
+		if (lowHeapSince == 0)
+		{
+			lowHeapSince = currentMillis ? currentMillis : 1;
+		}
+		else if (currentMillis - lowHeapSince > 30000UL)
+		{
+			writeEvent("WARN", "sys", "Low heap restart", String(freeHeapNow) + " bytes");
+			delay(200);
+			ESP.restart();
+		}
+	}
+	else
+	{
+		lowHeapSince = 0;
+	}
 	// Curatare automata a log-urilor (eventlog.json / latestlog.json), pastram
 	// doar ultimele 48 de ore. Verificam o data pe ora - epoch trebuie sa fie deja
 	// sincronizat prin NTP, altfel purgeOldLogs() nu face nimic (vezi log.esp).

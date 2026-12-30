@@ -1,0 +1,8 @@
+ESPAsyncUDP
+ArduinoJson@^6.21.5
+ESPAsyncTCP
+AsyncMqttClient
+Time
+https://github.com/miguelbalboa/rfid#ea7ee3f3daafd46d0c5b8438ba41147c384a1f0d
+ESP Async WebServer
+Bounce2

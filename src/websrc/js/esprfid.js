@@ -59,6 +59,7 @@ var config = {
     "general": {
         "hostnm": "esp-rfid",
         "restart": 0,
+        "logdays": 7,
         "pswd": "admin",
         "openinghours": [
           "111111111111111111111111",
@@ -314,8 +315,14 @@ function savegeneral() {
     alert("Administrator Password cannot be empty");
     return;
   }
+  var logDays = parseInt(document.getElementById("logdays").value);
+  if (isNaN(logDays) || logDays < 1 || logDays > 90) {
+    alert("Zilele de pastrare a logului de acces trebuie sa fie intre 1 si 90");
+    return;
+  }
   config.general.pswd = a;
   config.general.hostnm = document.getElementById("hostname").value;
+  config.general.logdays = logDays;
   if(document.getElementById("autorestart").value == "custom") {
     config.general.restart = parseInt(document.getElementById("autorestart-custom").value);
   } else {
@@ -589,6 +596,7 @@ function populateOpeningHours() {
 function listgeneral() {
   document.getElementById("adminpwd").value = config.general.pswd;
   document.getElementById("hostname").value = config.general.hostnm;
+  document.getElementById("logdays").value = (config.general.logdays !== undefined) ? config.general.logdays : 7;
   document.getElementById("autorestart").value = config.general.restart;
   document.getElementById("autorestart-custom").value = config.general.restart;
   // if value is not same as the restart option, it's custom
@@ -727,7 +735,7 @@ function colorStatusbar(ref) {
   } else if (percentage > 25) {
     ref.className = "progress-bar progress-bar-warning";
   } else {
-    ref.class = "progress-bar progress-bar-danger";
+    ref.className = "progress-bar progress-bar-danger";
   }
 }
 
@@ -2020,19 +2028,45 @@ function login() {
     var username = "admin";
     var password = document.getElementById("password").value;
     var url = "/login";
-    var xhr = new XMLHttpRequest();
-    xhr.open("get", url, true, username, password);
-    xhr.onload = function(e) {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          $("#signin").modal("hide");
-          connectWS();
-        } else {
-          alert("Incorrect password!");
+    var doLogin = function() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("get", url, true, username, password);
+      xhr.onload = function(e) {
+        if (xhr.readyState === 4) {
+          if (xhr.status === 200) {
+            $("#signin").modal("hide");
+            connectWS();
+          } else {
+            alert("Incorrect password!");
+          }
         }
-      }
+      };
+      xhr.send(null);
     };
-    xhr.send(null);
+    // Verificam intai parola cu un header Authorization trimis manual si fara credentiale
+    // de browser: asa un raspuns 401 nu mai deschide fereastra nativa "utilizator + parola"
+    // (care apare pe mobil). Doar daca parola e buna facem autentificarea normala,
+    // ca browserul sa retina credentialele si pentru conexiunea WebSocket.
+    if (window.fetch) {
+      var utf8 = unescape(encodeURIComponent(username + ":" + password));
+      fetch(url, {
+          credentials: "omit",
+          cache: "no-store",
+          headers: { "Authorization": "Basic " + btoa(utf8) }
+        })
+        .then(function(r) {
+          if (r.status === 200) {
+            doLogin();
+          } else {
+            alert("Incorrect password!");
+          }
+        })
+        .catch(function() {
+          alert("Incorrect password!");
+        });
+    } else {
+      doLogin();
+    }
   }
 }
 

@@ -40,15 +40,18 @@ void ICACHE_FLASH_ATTR writeLatest(String uid, String username, int acctype, int
 	latestlog.close();
 }
 
-#define LOG_RETENTION_SECONDS (48UL * 3600UL) // pastram doar ultimele 48 de ore
+#define EVENTLOG_RETENTION_SECONDS (48UL * 3600UL) // logul de evenimente: pastram doar ultimele 48 de ore
+// logul de acces: config.accessLogRetentionDays zile (setabil din Setari generale)
 
 // Rescrie fileName pastrand doar liniile a caror varsta (dupa campul JSON timeField,
-// in secunde epoch) e mai mica de 48 de ore. Liniile care nu pot fi interpretate ca
+// in secunde epoch) e mai mica de retentionSeconds. Liniile care nu pot fi interpretate ca
 // JSON valid, sau care nu au campul de timp, sunt pastrate implicit, ca sa nu pierdem
 // date din greseala din cauza unei erori de parsare.
-void ICACHE_FLASH_ATTR purgeOldLogEntries(String fileName, String timeField)
+void ICACHE_FLASH_ATTR purgeOldLogEntries(String fileName, String timeField, unsigned long retentionSeconds)
 {
-	if (epoch == 0) // ceasul nu e inca sincronizat prin NTP, nu stim varsta reala a intrarilor
+	// ceasul nu e inca sincronizat prin NTP (sau e setat gresit, mai mic decat perioada de pastrare):
+	// nu stim varsta reala a intrarilor, deci nu stergem nimic
+	if (epoch == 0 || (unsigned long)epoch <= retentionSeconds)
 	{
 		return;
 	}
@@ -63,6 +66,16 @@ void ICACHE_FLASH_ATTR purgeOldLogEntries(String fileName, String timeField)
 		return;
 	}
 
+	// Rescrierea foloseste un fisier temporar cat logul; daca nu e destul loc, lasam logul neatins
+	// (altfel un fisier temporar incomplet ar inlocui logul original).
+	FSInfo fsInfo;
+	SPIFFS.info(fsInfo);
+	if ((fsInfo.totalBytes - fsInfo.usedBytes) < (logFile.size() + 4096))
+	{
+		logFile.close();
+		return;
+	}
+
 	String tmpFileName = fileName + ".tmp";
 	File tmpFile = SPIFFS.open(tmpFileName, "w");
 	if (!tmpFile)
@@ -71,7 +84,7 @@ void ICACHE_FLASH_ATTR purgeOldLogEntries(String fileName, String timeField)
 		return;
 	}
 
-	time_t cutoff = (time_t)epoch - LOG_RETENTION_SECONDS;
+	time_t cutoff = (time_t)epoch - retentionSeconds;
 	size_t keptLines = 0;
 	size_t removedLines = 0;
 
@@ -120,11 +133,12 @@ void ICACHE_FLASH_ATTR purgeOldLogEntries(String fileName, String timeField)
 #endif
 }
 
-// Curata ambele fisiere de log (evenimente si acces), pastrand doar ultimele 48h
+// Curata ambele fisiere de log: evenimentele pastreaza 48h, accesul pastreaza
+// config.accessLogRetentionDays zile (setabil din Setari generale)
 void ICACHE_FLASH_ATTR purgeOldLogs()
 {
-	purgeOldLogEntries("/eventlog.json", "time");
-	purgeOldLogEntries("/latestlog.json", "timestamp");
+	purgeOldLogEntries("/eventlog.json", "time", EVENTLOG_RETENTION_SECONDS);
+	purgeOldLogEntries("/latestlog.json", "timestamp", (unsigned long)config.accessLogRetentionDays * 86400UL);
 }
 
 size_t lastPos; // position counter for fast seek
@@ -262,6 +276,13 @@ void ICACHE_FLASH_ATTR logMaintenance(String action, String filename, AsyncWebSo
 			{
 				client->text("{\"command\":\"result\",\"resultof\":\"logfileMaintenance\",\"result\": false,\"message\":\"Not enough space on SPIFF Filesystem\"}");
 			}
+			// nu mai trimitem si un al doilea raspuns "true" si nu lasam fisiere goale
+			logFile.close();
+			newFile1.close();
+			newFile2.close();
+			SPIFFS.remove(filename + ".split." + rolloverExtension1);
+			SPIFFS.remove(filename + ".split." + rolloverExtension2);
+			return;
 		}
 		else
 		{

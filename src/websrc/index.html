@@ -1,27 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 
 <head>
     <meta charset="utf-8">
     <link href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH4godDAkeXUz4hAAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmUHAAACD0lEQVRYw+3WO2sUURTA8V+yKGjhIxIDohASrTQ2Cr7tTCJWfgDt7QIpbK38BKL2WqkBLYyCSSMq2PpMwKTQNDYKYhONuzYncLnsY2Z2LUQPXBbm7p3zn3P/98zwr0df9tspGk3W5tdLAxzCOWzo8N+vuI9l1HAME1jF0xiVYgprqBcYt7Av1u3Hnbj+DONVktdwIhb3R0X6sgqlYwwDeI1FvMdOTGIUn6JCpQCO40wkqGMWD/ARI9iYAY1hB15hIYGYwN5YVwpiGr9CpBnsiUSbcTWZS0cdtyPh+nbci7nn8UClAX7icjY3iW9NABotnEghxssC1HE9K/lUWN4oCHEAd2OukJipA/1xo01xJM/jEgY7HOOD2B5iLmRijhQRczrb5zV8wY82T97JibQSHZ2YbiFa2dEMYt2JF60gatEJz5Zox+22Iz+ibzEULoxiBUs5wCqGE5F6ATGANwnEep8YySFq+BwXdifl6xYiFXOxnZi1WLSCDz2EkLXthaJt+wge9UDIvE8MJmI+TE7H4f4M4CWu4HEPvzcGo7eI4/09AIai3TeNo/FS6rYCczgd99yFm3Hkl3CxE323EPM4VTV5t07M42ST5MtlkleFaJf8QlWZikLMZWW/UaXs7SBm/5RwRaOVmD0Rrup2pMm3RtnXqgpXdjueJMLBFlzDu26EKxrD0dPz2Bbvgf/xd8RvSWspJf3AuXYAAAAASUVORK5CYII=" rel="icon" type="image/x-icon" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0f172a">
     <meta name="description" content="">
     <meta name="author" content="">
     <title>RFID-ESP-Control access</title>
     <!-- Bootstrap core CSS -->
     <link href="css/required.css" rel="stylesheet">
     <style>
-        #openinghours th {
-            text-align: center;
+        /* ===== Tema moderna (se aplica peste required.css, fara a schimba layout-ul meniului) ===== */
+        :root {
+            --bg: #f4f6fb; --card: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+            --accent: #2563eb; --accent2: #1d4ed8; --side: #0f172a; --side-text: #cbd5e1;
+            --ok: #16a34a; --bad: #dc2626; --r: 14px;
+            --sh: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.06);
         }
-        #openinghours td {
-            padding: 2px;
+        body {
+            background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.55;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
-        #openinghours td:nth-child(2n), #openinghours th:nth-child(2n) {
-            background-color: #bbb;
+        h1, h2, h3, h4, h5, h6 { font-weight: 600; }
+        .text-muted { color: var(--muted); }
+        a { color: var(--accent); }
+
+        /* --- Meniu lateral --- */
+        #sidebar { background: var(--side) !important; color: var(--side-text); box-shadow: none; }
+        #sidebar .sidebar-header { background: transparent !important; padding: 18px 20px 4px; border: 0; }
+        #sidebar .sidebar-header h1 { font-size: 20px; font-weight: 700; margin: 0; color: #fff; letter-spacing: .3px; }
+        #sidebar .sidebar-header h1 .glyphicon { margin-right: 10px; font-size: 17px; color: #60a5fa; }
+        #sidebar ul.components { padding: 12px 10px; border: 0; margin: 0; }
+        #sidebar ul li a {
+            display: block; margin: 2px 0; padding: 10px 12px; font-size: 14px; border-radius: 8px;
+            color: var(--side-text); transition: background .15s, color .15s;
         }
-    </style>>
+        #sidebar ul li a .glyphicon { width: 22px; margin-right: 6px; opacity: .85; }
+        #sidebar ul li a:hover { background: rgba(255,255,255,.08) !important; color: #fff; }
+        #sidebar ul li.active > a, #sidebar a[aria-expanded="true"] { background: rgba(255,255,255,.08) !important; color: #fff; }
+        #sidebar ul li.active > a { background: var(--accent) !important; }
+        #sidebar ul ul { background: transparent !important; }
+        #sidebar ul ul a { font-size: 13px; padding: 8px 12px 8px 30px; background: transparent !important; }
+        #sidebar ul.CTAs { padding: 12px 20px; }
+        #sidebar ul.CTAs a.article {
+            background: rgba(255,255,255,.08) !important; color: #fff !important; text-align: center;
+            border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 9px;
+        }
+        #sidebar ul.CTAs a.article:hover { background: var(--bad) !important; border-color: var(--bad); }
+        #sidebar #mainver { color: #64748b; }
+        #sidebarCollapse {
+            background: var(--card); border: 1px solid var(--line); color: var(--text);
+            border-radius: 8px; box-shadow: none;
+        }
+
+        #dismiss { background: transparent; color: var(--side-text); }
+        #dismiss:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+        /* --- Continut --- */
+        #content { background: transparent; }
+        #ajaxcontent { max-width: 1040px; margin-bottom: 70px; }
+        /* centreaza continutul in zona din dreapta meniului, pastrand decalajul de 250px din required.css */
+        @media screen and (min-width: 768px) {
+            #ajaxcontent { margin-left: max(250px, calc((100% + 250px - 1040px) / 2)); }
+        }
+        legend {
+            border: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; margin: 8px 0 16px;
+            font-size: 20px; font-weight: 700; color: var(--text);
+        }
+        .footer { background: var(--bg); border-top: 1px solid var(--line); }
+        /* #commit e gol pana cand esprfid.js afiseaza bannerul de modificari nesalvate */
+        .footer:has(#commit:empty) { border-top: 0; }
+        .footer, .footer .text-muted { color: var(--muted); }
+
+        /* paginile de setari si Backup (primul element e un <legend>) devin carduri.
+           getContent() din esprfid.js copiaza in #ajaxcontent doar continutul interior,
+           nu si div-ul cu id, de aceea stilul se aplica pe #ajaxcontent. */
+        #ajaxcontent:has(> legend), #ajaxcontent:has(> .row > .col-sm-6 > legend) {
+            background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+            box-shadow: var(--sh); padding: 6px 24px 18px; margin-top: 16px;
+        }
+        #ajaxcontent:has(> legend) > br, #ajaxcontent:has(> .row > .col-sm-6 > legend) > br { display: none; }
+        .row.form-group { margin-bottom: 14px; }
+        .row.form-group > label[class*="col-xs-"] { font-weight: 500; padding-top: 7px; }
+        .glyphicon-info-sign { color: #9ca3af; cursor: help; }
+        hr { border-top: 1px solid var(--line); }
+
+        /* --- Panouri, alerte, bare de progres --- */
+        .panel, .panel-default {
+            background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh);
+        }
+        .panel > .panel-heading { background: transparent; border-bottom: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
+        .panel-footer { background: transparent; border-top: 1px solid var(--line); }
+        .alert { border: 0; border-radius: 10px; }
+        .progress { height: 22px; border-radius: 99px; background: #d8dee9; box-shadow: none; overflow: hidden; }
+        .progress-bar { line-height: 22px; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: none; background-color: var(--accent); }
+        .progress-bar-success { background-color: var(--ok); }
+        .progress-bar-warning { background-color: #d97706; }
+        .progress-bar-danger { background-color: var(--bad); }
+
+        /* --- Formulare --- */
+        .form-control, select.form-control, select.input-sm, .form-control.input-sm {
+            height: 38px; line-height: 1.5; padding: 6px 12px; font-size: 14px;
+            border: 1px solid #d1d5db; border-radius: 8px; box-shadow: none; background-color: #fff; color: var(--text);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15); outline: 0; }
+        .form-control[disabled], .form-control[readonly] { background-color: #f3f4f6; }
+        input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+        input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; }
+        .radio-inline { margin-right: 14px; }
+
+        /* --- Butoane --- */
+        .btn { border-radius: 8px; font-weight: 500; padding: 7px 14px; transition: background .15s, border-color .15s; }
+        .btn-sm { padding: 6px 12px; }
+        .btn-xs { padding: 3px 10px; border-radius: 6px; }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: var(--accent2); border-color: var(--accent2); }
+        .btn-success { background: var(--ok); border-color: var(--ok); }
+        .btn-danger { background: var(--bad); border-color: var(--bad); }
+        .btn-default { background: #fff; border-color: #d1d5db; color: var(--text); }
+        .btn-default:hover { background: #f3f4f6; border-color: #cbd5e1; }
+        .btn-link { color: var(--accent); }
+
+        /* --- Tabele --- */
+        .table > thead > tr > th {
+            border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px;
+            text-transform: uppercase; letter-spacing: .04em; font-weight: 600;
+        }
+        .table > tbody > tr > td, .table > tbody > tr > th { border-top: 1px solid var(--line); vertical-align: middle; }
+        .table-striped > tbody > tr:nth-of-type(odd) { background: #f9fafb; }
+        .table-hover > tbody > tr:hover { background: #f3f4f6; }
+        .pagination > li > a, .pagination > li > span { border-radius: 6px; margin: 0 2px; border-color: var(--line); }
+
+        /* --- Ferestre modale --- */
+        .modal-content { border: 0; border-radius: 14px; box-shadow: 0 20px 50px rgba(15,23,42,.28); }
+        .modal-header { border-bottom: 1px solid var(--line); }
+        .modal-footer { border-top: 1px solid var(--line); }
+        .modal-title { font-weight: 600; }
+
+        /* --- Orar --- */
+        #openinghours th { text-align: center; }
+        #openinghours td { padding: 2px; }
+        #openinghours td:nth-child(2n), #openinghours th:nth-child(2n) { background-color: #e5e7eb; }
+
+        /* --- Pagina Status --- */
+        .st-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 20px; }
+        .st-hero h1 { font-size: 26px; font-weight: 700; margin: 0; }
+        .st-hero p { margin: 4px 0 0; color: var(--muted); }
+        .st-ver { background: #dbeafe; color: var(--accent2); font-weight: 600; font-size: 13px; padding: 5px 12px; border-radius: 99px; }
+        .st-ver:empty { display: none; }
+        .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .st-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; }
+        .st-card h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+        .st-card h3 .glyphicon { color: var(--accent); }
+        .st-card dl { margin: 0; }
+        .st-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+        .st-row:first-of-type { border-top: 0; }
+        .st-row dt { flex: 0 0 auto; font-weight: 500; color: var(--muted); }
+        .st-row dd { margin: 0; text-align: right; word-break: break-all; font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .st-row.st-bar dd { flex: 1; min-width: 0; font-family: inherit; }
+        .st-card .progress { margin: 0; }
+        /* eticheta ramane lizibila si cand bara e ingusta (textul depaseste bara peste track) */
+        .st-card .progress-bar { text-align: left; padding-left: 10px; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,.65); }
+
+        /* --- Telefon: etichetele ocupa toata latimea --- */
+        @media (max-width: 767px) {
+            .row.form-group > [class*="col-xs-"] { width: 100%; float: none; }
+            .row.form-group > label[class*="col-xs-"] { padding-top: 0; margin-bottom: 4px; }
+            #ajaxcontent:has(> legend), #ajaxcontent:has(> .row > .col-sm-6 > legend) { padding: 4px 14px 14px; }
+        }
+    </style>
 </head>
 
 <body>
@@ -77,15 +228,14 @@
                     </ul>
                 </li>
                 <li>
-                    <li>
-                        <a href="#" id="backup"><i class="glyphicon glyphicon-floppy-disk"></i>Backup & Restaurare</a>
-                    </li>
-                    <li>
-                        <a href="#" id="reset"><i class="glyphicon glyphicon-repeat"></i>Resetare</a>
-                    </li>
-                    <li>
-                        <a data-toggle="modal" href="#update"><i class="glyphicon glyphicon-open"></i>Update</a>
-                    </li>
+                    <a href="#" id="backup"><i class="glyphicon glyphicon-floppy-disk"></i>Backup & Restaurare</a>
+                </li>
+                <li>
+                    <a href="#" id="reset"><i class="glyphicon glyphicon-repeat"></i>Resetare</a>
+                </li>
+                <li>
+                    <a data-toggle="modal" href="#update"><i class="glyphicon glyphicon-open"></i>Update</a>
+                </li>
             </ul>
             <ul class="list-unstyled CTAs">
                 <li>
@@ -224,14 +374,13 @@
             </div>
         </div>
         <footer class="footer">
-            <div id="commit" class="container">
-                <h6 class="text-muted">RFID-ESP Proiect licenta Andrei Stanescu</h6>
-            </div>
+            <div id="commit" class="container"></div>
         </footer>
         <div class="overlay"></div>
         <script src="js/required.js"></script>
         <script src="js/esprfid.js"></script>
         <script>start();</script>
+    </div>
 </body>
 
 </html>
